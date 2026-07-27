@@ -1,0 +1,228 @@
+// ============================================================================
+// Contoso Global Natural Events — Power BI DAX Measures
+// Connect to Gold lakehouse tables via DirectLake or Import mode
+// ============================================================================
+
+// ---------------------------------------------------------------------------
+// CORE COUNTS
+// ---------------------------------------------------------------------------
+
+Total Events = 
+COUNTROWS(fact_events)
+
+Active Events = 
+CALCULATE(
+    COUNTROWS(fact_events),
+    fact_events[is_active] = TRUE
+)
+
+Events Today = 
+CALCULATE(
+    COUNTROWS(fact_events),
+    dim_date[full_date] = TODAY()
+)
+
+Events This Week = 
+CALCULATE(
+    COUNTROWS(fact_events),
+    DATESINPERIOD(dim_date[full_date], TODAY(), -7, DAY)
+)
+
+Events This Month = 
+CALCULATE(
+    COUNTROWS(fact_events),
+    DATESMTD(dim_date[full_date])
+)
+
+// ---------------------------------------------------------------------------
+// SEVERITY METRICS
+// ---------------------------------------------------------------------------
+
+Avg Severity Value = 
+AVERAGE(fact_events[severity_value])
+
+Max Severity Value = 
+MAX(fact_events[severity_value])
+
+Severity Index = 
+// Weighted composite: extreme=4, high=3, moderate=2, low=1
+SUMX(
+    fact_events,
+    SWITCH(
+        RELATED(dim_severity[severity_level]),
+        "extreme", 4,
+        "high", 3,
+        "moderate", 2,
+        "low", 1,
+        1
+    )
+) / COUNTROWS(fact_events)
+
+Extreme Events Count = 
+CALCULATE(
+    COUNTROWS(fact_events),
+    dim_severity[severity_level] = "extreme"
+)
+
+High+ Events Count = 
+CALCULATE(
+    COUNTROWS(fact_events),
+    dim_severity[severity_rank] >= 3
+)
+
+// ---------------------------------------------------------------------------
+// POPULATION IMPACT
+// ---------------------------------------------------------------------------
+
+Total Population Affected = 
+SUM(fact_events[population_affected])
+
+Population at Risk (Active) = 
+CALCULATE(
+    SUM(fact_events[population_affected]),
+    fact_events[is_active] = TRUE
+)
+
+Avg Population Per Event = 
+DIVIDE(
+    [Total Population Affected],
+    [Total Events],
+    0
+)
+
+// ---------------------------------------------------------------------------
+// TREND ANALYSIS
+// ---------------------------------------------------------------------------
+
+Events Previous Week = 
+CALCULATE(
+    COUNTROWS(fact_events),
+    DATESINPERIOD(dim_date[full_date], TODAY() - 7, -7, DAY)
+)
+
+Events Trend % (WoW) = 
+VAR CurrentWeek = [Events This Week]
+VAR PreviousWeek = [Events Previous Week]
+RETURN
+DIVIDE(
+    CurrentWeek - PreviousWeek,
+    PreviousWeek,
+    0
+)
+
+Events 7-Day Moving Avg = 
+AVERAGEX(
+    DATESINPERIOD(dim_date[full_date], MAX(dim_date[full_date]), -7, DAY),
+    CALCULATE(COUNTROWS(fact_events))
+)
+
+Days Since Last Extreme = 
+DATEDIFF(
+    CALCULATE(
+        MAX(fact_events[event_start]),
+        dim_severity[severity_level] = "extreme"
+    ),
+    NOW(),
+    DAY
+)
+
+// ---------------------------------------------------------------------------
+// CATEGORY ANALYSIS
+// ---------------------------------------------------------------------------
+
+Events by Category % = 
+DIVIDE(
+    COUNTROWS(fact_events),
+    CALCULATE(COUNTROWS(fact_events), REMOVEFILTERS(dim_category)),
+    0
+)
+
+Most Common Category = 
+TOPN(
+    1,
+    SUMMARIZE(
+        fact_events,
+        dim_category[category_name],
+        "Count", COUNTROWS(fact_events)
+    ),
+    [Count],
+    DESC
+)
+
+// ---------------------------------------------------------------------------
+// DURATION & TIMING
+// ---------------------------------------------------------------------------
+
+Avg Event Duration (Hours) = 
+AVERAGE(fact_events[duration_hours])
+
+Longest Active Event (Hours) = 
+CALCULATE(
+    MAX(fact_events[duration_hours]),
+    fact_events[is_active] = TRUE
+)
+
+// ---------------------------------------------------------------------------
+// DATA SOURCE HEALTH
+// ---------------------------------------------------------------------------
+
+Sources Reporting Today = 
+CALCULATE(
+    DISTINCTCOUNT(fact_events[source_key]),
+    dim_date[full_date] = TODAY()
+)
+
+Latest Ingestion = 
+MAX(fact_events[event_start])
+
+Data Freshness (Minutes) = 
+DATEDIFF(
+    [Latest Ingestion],
+    NOW(),
+    MINUTE
+)
+
+// ---------------------------------------------------------------------------
+// GEOGRAPHIC
+// ---------------------------------------------------------------------------
+
+Countries Affected = 
+DISTINCTCOUNT(fact_events[latitude])  // Placeholder — use dim_geography in production
+
+Continents Affected = 
+CALCULATE(
+    DISTINCTCOUNT(dim_geography[continent]),
+    fact_events[is_active] = TRUE
+)
+
+// ---------------------------------------------------------------------------
+// CONDITIONAL FORMATTING MEASURES
+// ---------------------------------------------------------------------------
+
+Severity Color = 
+SWITCH(
+    SELECTEDVALUE(dim_severity[severity_level]),
+    "extreme", "#8E44AD",
+    "high", "#E74C3C",
+    "moderate", "#F39C12",
+    "low", "#27AE60",
+    "#95A5A6"
+)
+
+Trend Arrow = 
+IF(
+    [Events Trend % (WoW)] > 0,
+    "▲ " & FORMAT([Events Trend % (WoW)], "+0.0%"),
+    "▼ " & FORMAT([Events Trend % (WoW)], "0.0%")
+)
+
+Alert Status = 
+IF(
+    [Active Events] > 50,
+    "🔴 High Activity",
+    IF(
+        [Active Events] > 20,
+        "🟡 Elevated",
+        "🟢 Normal"
+    )
+)

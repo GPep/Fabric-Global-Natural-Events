@@ -1,0 +1,59 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "urn:oid:2.49.0.1.840.0.2024.07.15.001",
+        "event": "Tornado Warning",
+        "severity": "Extreme",
+        "certainty": "Observed",
+        "urgency": "Immediate",
+        "headline": "Tornado Warning issued July 15 at 3:45PM CDT for central Oklahoma",
+        "description": "A confirmed tornado was observed near Norman, Oklahoma moving northeast at 35 mph. This is a life-threatening situation. TAKE COVER NOW!",
+        "instruction": "TAKE COVER NOW! Move to a basement or interior room on the lowest floor of a sturdy building.",
+        "areaDesc": "Cleveland County; Oklahoma County",
+        "affectedZones": ["https://api.weather.gov/zones/county/OKC025"],
+        "onset": "2024-07-15T15:45:00-05:00",
+        "expires": "2024-07-15T16:30:00-05:00",
+        "senderName": "NWS Norman OK"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "urn:oid:2.49.0.1.840.0.2024.07.16.002",
+        "event": "Hurricane Warning",
+        "severity": "Extreme",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "headline": "Hurricane Warning issued for southeastern Texas coast",
+        "description": "Hurricane Beryl is expected to make landfall along the Texas coast Monday morning as a Category 1 hurricane with maximum sustained winds of 80 mph.",
+        "instruction": "Complete preparations for hurricane conditions immediately. Evacuate if ordered by local officials.",
+        "areaDesc": "Matagorda County; Brazoria County; Galveston County",
+        "affectedZones": ["https://api.weather.gov/zones/county/TXC039"],
+        "onset": "2024-07-08T06:00:00-05:00",
+        "expires": "2024-07-09T12:00:00-05:00",
+        "senderName": "NWS Houston/Galveston TX"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "urn:oid:2.49.0.1.840.0.2024.07.17.003",
+        "event": "Flash Flood Warning",
+        "severity": "Severe",
+        "certainty": "Likely",
+        "urgency": "Immediate",
+        "headline": "Flash Flood Warning for Denver metro area",
+        "description": "Thunderstorms producing heavy rain across the Denver metro area. 2-3 inches of rain has fallen in the last hour with more expected.",
+        "instruction": "Turn around, don't drown. Do not drive through flooded roadways.",
+        "areaDesc": "Denver County; Arapahoe County",
+        "affectedZones": ["https://api.weather.gov/zones/county/COC031"],
+        "onset": "2024-07-17T18:00:00-06:00",
+        "expires": "2024-07-17T21:00:00-06:00",
+        "senderName": "NWS Denver/Boulder CO"
+      }
+    }
+  ]
+}

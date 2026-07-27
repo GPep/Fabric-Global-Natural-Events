@@ -1,0 +1,221 @@
+# Gold Layer Schema — Business-Ready Analytics Tables
+# Optimized for Power BI, reporting, and executive dashboards
+
+tables:
+  - name: fact_events
+    description: Core fact table for all natural events (star schema center)
+    format: delta
+    partition_by: [event_month]
+    z_order_by: [event_category, country_code]
+    columns:
+      - name: event_key
+        type: long
+        description: Surrogate key
+      - name: event_id
+        type: string
+        description: Natural key from Silver
+      - name: date_key
+        type: integer
+        description: FK to dim_date (YYYYMMDD)
+      - name: geography_key
+        type: integer
+        description: FK to dim_geography
+      - name: category_key
+        type: integer
+        description: FK to dim_category
+      - name: source_key
+        type: integer
+        description: FK to dim_source
+      - name: severity_key
+        type: integer
+        description: FK to dim_severity
+      - name: title
+        type: string
+      - name: severity_value
+        type: double
+        nullable: true
+      - name: population_affected
+        type: long
+        nullable: true
+      - name: duration_hours
+        type: double
+        nullable: true
+      - name: is_active
+        type: boolean
+      - name: event_start
+        type: timestamp
+      - name: event_end
+        type: timestamp
+        nullable: true
+      - name: event_month
+        type: string
+        description: "YYYY-MM for partitioning"
+      - name: latitude
+        type: double
+      - name: longitude
+        type: double
+
+  - name: dim_date
+    description: Date dimension for time intelligence
+    format: delta
+    columns:
+      - name: date_key
+        type: integer
+        description: "YYYYMMDD integer"
+      - name: full_date
+        type: date
+      - name: year
+        type: integer
+      - name: quarter
+        type: integer
+      - name: month
+        type: integer
+      - name: month_name
+        type: string
+      - name: week_of_year
+        type: integer
+      - name: day_of_week
+        type: integer
+      - name: day_name
+        type: string
+      - name: is_weekend
+        type: boolean
+
+  - name: dim_geography
+    description: Geographic dimension
+    format: delta
+    columns:
+      - name: geography_key
+        type: integer
+      - name: country_code
+        type: string
+      - name: country_name
+        type: string
+      - name: continent
+        type: string
+      - name: region
+        type: string
+        nullable: true
+      - name: latitude_band
+        type: string
+        description: "Tropical, Subtropical, Temperate, Polar"
+
+  - name: dim_category
+    description: Event category dimension
+    format: delta
+    columns:
+      - name: category_key
+        type: integer
+      - name: category_name
+        type: string
+        description: "earthquake, wildfire, flood, storm, volcano, drought, weather_alert"
+      - name: category_group
+        type: string
+        description: "Geophysical, Meteorological, Hydrological, Climatological"
+      - name: icon
+        type: string
+      - name: color_hex
+        type: string
+
+  - name: dim_source
+    description: Data source dimension
+    format: delta
+    columns:
+      - name: source_key
+        type: integer
+      - name: source_name
+        type: string
+      - name: source_full_name
+        type: string
+      - name: api_url
+        type: string
+      - name: refresh_interval_minutes
+        type: integer
+      - name: data_coverage
+        type: string
+
+  - name: dim_severity
+    description: Severity level dimension
+    format: delta
+    columns:
+      - name: severity_key
+        type: integer
+      - name: severity_level
+        type: string
+        description: "low, moderate, high, extreme"
+      - name: severity_rank
+        type: integer
+      - name: color_hex
+        type: string
+      - name: description
+        type: string
+
+  - name: agg_daily_summary
+    description: Pre-aggregated daily event counts by category and geography
+    format: delta
+    partition_by: [summary_month]
+    columns:
+      - name: summary_date
+        type: date
+      - name: summary_month
+        type: string
+      - name: event_category
+        type: string
+      - name: country_code
+        type: string
+      - name: continent
+        type: string
+      - name: event_count
+        type: long
+      - name: avg_severity
+        type: double
+      - name: max_severity
+        type: double
+      - name: total_population_affected
+        type: long
+      - name: active_event_count
+        type: long
+
+  - name: agg_realtime_active
+    description: Current snapshot of all active events (refreshed every 5 min)
+    format: delta
+    columns:
+      - name: event_id
+        type: string
+      - name: event_category
+        type: string
+      - name: severity_level
+        type: string
+      - name: severity_value
+        type: double
+        nullable: true
+      - name: title
+        type: string
+      - name: latitude
+        type: double
+      - name: longitude
+        type: double
+      - name: country_name
+        type: string
+        nullable: true
+      - name: continent
+        type: string
+        nullable: true
+      - name: event_start
+        type: timestamp
+      - name: hours_active
+        type: double
+      - name: source_api
+        type: string
+      - name: last_updated
+        type: timestamp
+
+metadata:
+  retention_days: 730
+  compression: zstd
+  optimize_frequency: daily
+  description: >
+    Gold layer implements a star schema optimized for Power BI DirectQuery
+    and Import modes. Includes pre-aggregated summary tables for dashboard
+    performance and a real-time active events snapshot refreshed every 5
+    minutes. Dimension tables are Type 1 SCD (overwrite).

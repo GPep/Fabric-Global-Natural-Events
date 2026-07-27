@@ -1,0 +1,7 @@
+# Contoso Global Natural Events — Ingestion Dependencies
+aiohttp>=3.9.0
+azure-identity>=1.15.0
+azure-keyvault-secrets>=4.7.0
+azure-monitor-opentelemetry>=1.0.0
+pydantic>=2.0.0
+python-dotenv>=1.0.0

@@ -1,0 +1,126 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "generated": 1720000000000,
+    "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minmagnitude=4.0",
+    "title": "USGS Earthquakes - Sample",
+    "count": 5
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "us7000m1ab",
+      "properties": {
+        "mag": 6.8,
+        "place": "120 km SSW of Atacama, Chile",
+        "time": 1720012800000,
+        "updated": 1720099200000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000m1ab",
+        "detail": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us7000m1ab",
+        "felt": 450,
+        "cdi": 6.2,
+        "mmi": 7.1,
+        "alert": "yellow",
+        "status": "reviewed",
+        "tsunami": 0,
+        "sig": 870,
+        "net": "us",
+        "code": "7000m1ab",
+        "type": "earthquake"
+      },
+      "geometry": {"type": "Point", "coordinates": [-70.34, -27.15, 45.2]}
+    },
+    {
+      "type": "Feature",
+      "id": "us7000m2cd",
+      "properties": {
+        "mag": 5.2,
+        "place": "45 km NE of Tokyo, Japan",
+        "time": 1720099200000,
+        "updated": 1720185600000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000m2cd",
+        "detail": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us7000m2cd",
+        "felt": 1200,
+        "cdi": 4.8,
+        "mmi": 5.3,
+        "alert": "green",
+        "status": "reviewed",
+        "tsunami": 0,
+        "sig": 430,
+        "net": "us",
+        "code": "7000m2cd",
+        "type": "earthquake"
+      },
+      "geometry": {"type": "Point", "coordinates": [140.12, 36.05, 52.8]}
+    },
+    {
+      "type": "Feature",
+      "id": "us7000m3ef",
+      "properties": {
+        "mag": 7.4,
+        "place": "200 km S of Sitka, Alaska",
+        "time": 1720185600000,
+        "updated": 1720272000000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000m3ef",
+        "detail": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us7000m3ef",
+        "felt": 89,
+        "cdi": 3.5,
+        "mmi": 6.8,
+        "alert": "orange",
+        "status": "reviewed",
+        "tsunami": 1,
+        "sig": 1100,
+        "net": "us",
+        "code": "7000m3ef",
+        "type": "earthquake"
+      },
+      "geometry": {"type": "Point", "coordinates": [-135.78, 55.34, 12.0]}
+    },
+    {
+      "type": "Feature",
+      "id": "us7000m4gh",
+      "properties": {
+        "mag": 4.1,
+        "place": "10 km NW of Istanbul, Turkey",
+        "time": 1720272000000,
+        "updated": 1720358400000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000m4gh",
+        "detail": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us7000m4gh",
+        "felt": 5600,
+        "cdi": 5.0,
+        "mmi": 4.2,
+        "alert": "green",
+        "status": "reviewed",
+        "tsunami": 0,
+        "sig": 260,
+        "net": "us",
+        "code": "7000m4gh",
+        "type": "earthquake"
+      },
+      "geometry": {"type": "Point", "coordinates": [28.92, 41.10, 8.5]}
+    },
+    {
+      "type": "Feature",
+      "id": "us7000m5ij",
+      "properties": {
+        "mag": 5.8,
+        "place": "80 km E of Christchurch, New Zealand",
+        "time": 1720358400000,
+        "updated": 1720444800000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000m5ij",
+        "detail": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us7000m5ij",
+        "felt": 320,
+        "cdi": 5.5,
+        "mmi": 5.9,
+        "alert": "green",
+        "status": "reviewed",
+        "tsunami": 0,
+        "sig": 520,
+        "net": "us",
+        "code": "7000m5ij",
+        "type": "earthquake"
+      },
+      "geometry": {"type": "Point", "coordinates": [173.12, -43.53, 22.1]}
+    }
+  ]
+}

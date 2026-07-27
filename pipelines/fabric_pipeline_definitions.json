@@ -1,0 +1,130 @@
+{
+  "name": "contoso-natural-events-pipeline",
+  "description": "End-to-end data pipeline: Ingest → Transform → Aggregate → Refresh",
+  "activities": [
+    {
+      "name": "Ingest_Bronze",
+      "type": "NotebookActivity",
+      "properties": {
+        "notebook": "01_ingest_bronze",
+        "sparkPool": "default",
+        "timeout": "00:30:00",
+        "retryPolicy": {
+          "count": 2,
+          "intervalInSeconds": 60
+        }
+      },
+      "dependsOn": []
+    },
+    {
+      "name": "Transform_Silver",
+      "type": "NotebookActivity",
+      "properties": {
+        "notebook": "02_transform_silver",
+        "sparkPool": "default",
+        "timeout": "01:00:00",
+        "retryPolicy": {
+          "count": 1,
+          "intervalInSeconds": 120
+        }
+      },
+      "dependsOn": [
+        {
+          "activity": "Ingest_Bronze",
+          "dependencyConditions": ["Succeeded"]
+        }
+      ]
+    },
+    {
+      "name": "Aggregate_Gold",
+      "type": "NotebookActivity",
+      "properties": {
+        "notebook": "03_aggregate_gold",
+        "sparkPool": "default",
+        "timeout": "01:00:00",
+        "retryPolicy": {
+          "count": 1,
+          "intervalInSeconds": 120
+        }
+      },
+      "dependsOn": [
+        {
+          "activity": "Transform_Silver",
+          "dependencyConditions": ["Succeeded"]
+        }
+      ]
+    },
+    {
+      "name": "Refresh_Active_Events",
+      "type": "NotebookActivity",
+      "properties": {
+        "notebook": "04_realtime_aggregation",
+        "sparkPool": "default",
+        "timeout": "00:15:00",
+        "retryPolicy": {
+          "count": 2,
+          "intervalInSeconds": 30
+        },
+        "parameters": {
+          "mode": "manual_refresh"
+        }
+      },
+      "dependsOn": [
+        {
+          "activity": "Aggregate_Gold",
+          "dependencyConditions": ["Succeeded"]
+        }
+      ]
+    },
+    {
+      "name": "Refresh_PowerBI_Dataset",
+      "type": "DatasetRefreshActivity",
+      "properties": {
+        "dataset": "Global Natural Events Monitor",
+        "refreshType": "full",
+        "timeout": "00:30:00"
+      },
+      "dependsOn": [
+        {
+          "activity": "Refresh_Active_Events",
+          "dependencyConditions": ["Succeeded"]
+        }
+      ]
+    },
+    {
+      "name": "Send_Completion_Alert",
+      "type": "WebActivity",
+      "properties": {
+        "url": "https://prod-xx.uksouth.logic.azure.com/workflows/...",
+        "method": "POST",
+        "body": {
+          "status": "Pipeline completed successfully",
+          "pipeline": "contoso-natural-events",
+          "timestamp": "@pipeline().TriggerTime"
+        }
+      },
+      "dependsOn": [
+        {
+          "activity": "Refresh_PowerBI_Dataset",
+          "dependencyConditions": ["Succeeded"]
+        }
+      ]
+    }
+  ],
+  "schedule": {
+    "type": "ScheduleTrigger",
+    "recurrence": {
+      "frequency": "Minute",
+      "interval": 15,
+      "startTime": "2024-01-01T00:00:00Z",
+      "timeZone": "UTC"
+    }
+  },
+  "alerts": {
+    "onFailure": {
+      "type": "email",
+      "recipients": ["data-ops@contoso.com"],
+      "subject": "⚠️ Natural Events Pipeline Failed"
+    }
+  }
+}

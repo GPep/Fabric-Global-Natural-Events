@@ -1,0 +1,276 @@
+# Bronze Layer Schema — Raw Ingested Events
+# All data stored as-is from source APIs with provenance metadata
+
+tables:
+  - name: nasa_eonet_raw
+    description: Raw NASA EONET events (wildfires, storms, volcanoes, etc.)
+    format: delta
+    partition_by: [ingestion_date]
+    columns:
+      - name: event_id
+        type: string
+        description: EONET event identifier
+      - name: title
+        type: string
+      - name: description
+        type: string
+      - name: category_id
+        type: integer
+      - name: category_title
+        type: string
+      - name: sources
+        type: string
+        description: JSON array of source objects
+      - name: geometries
+        type: string
+        description: JSON array of geometry/location objects
+      - name: link
+        type: string
+      - name: closed
+        type: timestamp
+        nullable: true
+      - name: _raw_payload
+        type: string
+        description: Full JSON response for audit
+      - name: _ingestion_timestamp
+        type: timestamp
+      - name: _ingestion_date
+        type: date
+      - name: _source_api
+        type: string
+        default: "nasa_eonet"
+
+  - name: usgs_earthquakes_raw
+    description: Raw USGS earthquake data (GeoJSON features)
+    format: delta
+    partition_by: [ingestion_date]
+    columns:
+      - name: earthquake_id
+        type: string
+      - name: magnitude
+        type: double
+      - name: place
+        type: string
+      - name: time
+        type: long
+        description: Unix timestamp milliseconds
+      - name: updated
+        type: long
+      - name: url
+        type: string
+      - name: detail_url
+        type: string
+      - name: felt
+        type: integer
+        nullable: true
+      - name: cdi
+        type: double
+        nullable: true
+      - name: mmi
+        type: double
+        nullable: true
+      - name: alert
+        type: string
+        nullable: true
+      - name: status
+        type: string
+      - name: tsunami
+        type: integer
+      - name: sig
+        type: integer
+      - name: net
+        type: string
+      - name: code
+        type: string
+      - name: type
+        type: string
+      - name: longitude
+        type: double
+      - name: latitude
+        type: double
+      - name: depth
+        type: double
+      - name: _raw_payload
+        type: string
+      - name: _ingestion_timestamp
+        type: timestamp
+      - name: _ingestion_date
+        type: date
+      - name: _source_api
+        type: string
+        default: "usgs_earthquakes"
+
+  - name: noaa_alerts_raw
+    description: Raw NOAA weather alerts (CAP format)
+    format: delta
+    partition_by: [ingestion_date]
+    columns:
+      - name: alert_id
+        type: string
+      - name: event_type
+        type: string
+      - name: severity
+        type: string
+      - name: certainty
+        type: string
+      - name: urgency
+        type: string
+      - name: headline
+        type: string
+      - name: description
+        type: string
+      - name: instruction
+        type: string
+        nullable: true
+      - name: area_desc
+        type: string
+      - name: affected_zones
+        type: string
+        description: JSON array of zone URLs
+      - name: onset
+        type: timestamp
+      - name: expires
+        type: timestamp
+      - name: sender
+        type: string
+      - name: _raw_payload
+        type: string
+      - name: _ingestion_timestamp
+        type: timestamp
+      - name: _ingestion_date
+        type: date
+      - name: _source_api
+        type: string
+        default: "noaa_alerts"
+
+  - name: gdacs_raw
+    description: Raw GDACS hazard events (RSS/XML parsed to JSON)
+    format: delta
+    partition_by: [ingestion_date]
+    columns:
+      - name: event_id
+        type: string
+      - name: event_type
+        type: string
+        description: "EQ, TC, FL, VO, WF, DR"
+      - name: alert_level
+        type: string
+        description: "Green, Orange, Red"
+      - name: title
+        type: string
+      - name: description
+        type: string
+      - name: country
+        type: string
+      - name: latitude
+        type: double
+      - name: longitude
+        type: double
+      - name: event_date
+        type: timestamp
+      - name: severity_value
+        type: double
+        nullable: true
+      - name: population_affected
+        type: long
+        nullable: true
+      - name: link
+        type: string
+      - name: _raw_payload
+        type: string
+      - name: _ingestion_timestamp
+        type: timestamp
+      - name: _ingestion_date
+        type: date
+      - name: _source_api
+        type: string
+        default: "gdacs"
+
+  - name: gfw_fires_raw
+    description: Raw Global Forest Watch satellite fire detections
+    format: delta
+    partition_by: [ingestion_date]
+    columns:
+      - name: fire_id
+        type: string
+        description: Composite key (lat+lon+acq_date+satellite)
+      - name: latitude
+        type: double
+      - name: longitude
+        type: double
+      - name: brightness
+        type: double
+      - name: scan
+        type: double
+      - name: track
+        type: double
+      - name: acq_date
+        type: date
+      - name: acq_time
+        type: string
+      - name: satellite
+        type: string
+      - name: instrument
+        type: string
+      - name: confidence
+        type: string
+      - name: frp
+        type: double
+        description: Fire radiative power (MW)
+      - name: daynight
+        type: string
+      - name: _raw_payload
+        type: string
+      - name: _ingestion_timestamp
+        type: timestamp
+      - name: _ingestion_date
+        type: date
+      - name: _source_api
+        type: string
+        default: "gfw_fires"
+
+  - name: openweathermap_raw
+    description: Raw OpenWeatherMap severe weather alerts
+    format: delta
+    partition_by: [ingestion_date]
+    columns:
+      - name: alert_id
+        type: string
+        description: Composite key (sender+event+start)
+      - name: sender_name
+        type: string
+      - name: event
+        type: string
+      - name: start_time
+        type: long
+        description: Unix timestamp
+      - name: end_time
+        type: long
+      - name: description
+        type: string
+      - name: tags
+        type: string
+        description: JSON array of tags
+      - name: latitude
+        type: double
+      - name: longitude
+        type: double
+      - name: _raw_payload
+        type: string
+      - name: _ingestion_timestamp
+        type: timestamp
+      - name: _ingestion_date
+        type: date
+      - name: _source_api
+        type: string
+        default: "openweathermap"
+
+metadata:
+  retention_days: 90
+  compression: snappy
+  merge_schema: true
+  description: >
+    Bronze layer stores raw data exactly as received from source APIs.
+    Each record includes full JSON payload for audit trail and provenance
+    metadata (_ingestion_timestamp, _source_api). Data is append-only
+    and partitioned by ingestion date for efficient pruning.

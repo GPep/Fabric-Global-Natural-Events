@@ -1,0 +1,125 @@
+```mermaid
+graph TB
+    %% ========================================================================
+    %% Contoso Global Natural Events — Architecture Diagram
+    %% ========================================================================
+
+    subgraph Sources["🌐 External Data Sources (Free APIs)"]
+        NASA["NASA EONET<br/>Multi-hazard events"]
+        USGS["USGS Earthquakes<br/>Global seismic data"]
+        NOAA["NOAA Alerts<br/>US weather warnings"]
+        GDACS["GDACS<br/>Global disaster alerts"]
+        GFW["GFW/FIRMS Fires<br/>Satellite fire detection"]
+        OWM["OpenWeatherMap<br/>Weather alerts (20 cities)"]
+    end
+
+    subgraph Ingestion["⚡ Ingestion Layer"]
+        ORCH["Python Orchestrator<br/>(async, retry, backoff)"]
+        KV["Azure Key Vault<br/>(API keys & secrets)"]
+        AI["App Insights<br/>(monitoring & telemetry)"]
+    end
+
+    subgraph Fabric["Microsoft Fabric Workspace"]
+        subgraph Bronze["🥉 Bronze Lakehouse"]
+            B1["nasa_eonet_raw"]
+            B2["usgs_earthquakes_raw"]
+            B3["noaa_alerts_raw"]
+            B4["gdacs_raw"]
+            B5["gfw_fires_raw"]
+            B6["openweathermap_raw"]
+        end
+
+        subgraph Silver["🥈 Silver Lakehouse"]
+            S1["events_unified<br/>(normalized schema)"]
+            S2["events_geography<br/>(geo enrichment)"]
+            S3["events_timeline<br/>(state tracking)"]
+        end
+
+        subgraph Gold["🥇 Gold Lakehouse"]
+            G1["fact_events"]
+            G2["dim_date"]
+            G3["dim_geography"]
+            G4["dim_category"]
+            G5["dim_severity"]
+            G6["dim_source"]
+            G7["agg_daily_summary"]
+            G8["agg_realtime_active"]
+        end
+
+        PIPE["Fabric Pipelines<br/>(scheduled orchestration)"]
+        STREAM["Structured Streaming<br/>(5-min micro-batch)"]
+    end
+
+    subgraph Presentation["📊 Presentation Layer"]
+        PBI["Power BI Dashboard<br/>DirectLake + Import"]
+        API_OUT["REST API<br/>(optional)"]
+    end
+
+    subgraph Infra["🏗️ Azure Infrastructure"]
+        RG["Resource Group"]
+        CAP["Fabric Capacity (F2/F64)"]
+        STORAGE["Storage Account<br/>(staging)"]
+    end
+
+    %% Connections
+    NASA --> ORCH
+    USGS --> ORCH
+    NOAA --> ORCH
+    GDACS --> ORCH
+    GFW --> ORCH
+    OWM --> ORCH
+
+    KV -.-> ORCH
+    ORCH --> AI
+
+    ORCH --> B1
+    ORCH --> B2
+    ORCH --> B3
+    ORCH --> B4
+    ORCH --> B5
+    ORCH --> B6
+
+    B1 --> S1
+    B2 --> S1
+    B3 --> S1
+    B4 --> S1
+    B5 --> S1
+    B6 --> S1
+    S1 --> S2
+    S1 --> S3
+
+    S1 --> G1
+    S1 --> G7
+    S1 --> G8
+
+    PIPE --> Bronze
+    PIPE --> Silver
+    PIPE --> Gold
+    STREAM --> G8
+
+    G1 --> PBI
+    G7 --> PBI
+    G8 --> PBI
+
+    RG --> CAP
+    RG --> STORAGE
+    RG --> KV
+    CAP --> Fabric
+
+    %% Styling
+    classDef source fill:#3498DB,stroke:#2980B9,color:#fff
+    classDef ingest fill:#E67E22,stroke:#D35400,color:#fff
+    classDef bronze fill:#CD7F32,stroke:#8B5E3C,color:#fff
+    classDef silver fill:#C0C0C0,stroke:#808080,color:#000
+    classDef gold fill:#FFD700,stroke:#DAA520,color:#000
+    classDef present fill:#9B59B6,stroke:#8E44AD,color:#fff
+    classDef infra fill:#2C3E50,stroke:#1A252F,color:#fff
+
+    class NASA,USGS,NOAA,GDACS,GFW,OWM source
+    class ORCH,KV,AI ingest
+    class B1,B2,B3,B4,B5,B6 bronze
+    class S1,S2,S3 silver
+    class G1,G2,G3,G4,G5,G6,G7,G8 gold
+    class PBI,API_OUT present
+    class RG,CAP,STORAGE infra
+```
