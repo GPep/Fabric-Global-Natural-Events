@@ -51,7 +51,7 @@ cd Fabric-Global-Natural-Events
 ```
 
 ### Step 2.2: Configure Parameters
-Edit `bicep/parameters.json`:
+Edit `bicep/parameters.json` with your details:
 ```json
 {
   "adminUpn": { "value": "your-email@company.com" },
@@ -60,9 +60,16 @@ Edit `bicep/parameters.json`:
 }
 ```
 
+| Parameter | What it is | How to find it |
+|-----------|-----------|----------------|
+| `adminUpn` | Your Azure AD login email (User Principal Name). This person becomes the Fabric capacity administrator. | Your Microsoft login email, e.g. `jane.doe@contoso.com` |
+| `principalId` | Your Azure AD Object ID (a GUID). Used to grant Key Vault access via RBAC. | Run: `az ad signed-in-user show --query id -o tsv` |
+| `location` | Azure region for deployment | Use `uksouth`, `eastus`, or `westeurope` |
+
 Find your Object ID:
 ```bash
 az ad signed-in-user show --query id -o tsv
+# Returns something like: 12345678-abcd-1234-ef56-789012345678
 ```
 
 ### Step 2.3: Deploy Infrastructure
