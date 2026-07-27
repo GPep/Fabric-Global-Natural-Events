@@ -1,0 +1,149 @@
+# Silver Layer Schema — Cleaned and Normalized Events
+# Standardized schema across all sources with deduplication and enrichment
+
+tables:
+  - name: events_unified
+    description: All natural events from all sources, normalized to common schema
+    format: delta
+    partition_by: [event_date, event_category]
+    z_order_by: [latitude, longitude]
+    columns:
+      - name: event_id
+        type: string
+        description: Globally unique event identifier (source_api + source_id)
+      - name: source_api
+        type: string
+        description: Origin API (nasa_eonet, usgs, noaa, gdacs, gfw, openweathermap)
+      - name: source_event_id
+        type: string
+        description: Original ID from source system
+      - name: event_category
+        type: string
+        description: "Normalized category: earthquake, wildfire, flood, storm, volcano, drought, weather_alert"
+      - name: event_subcategory
+        type: string
+        nullable: true
+        description: "More specific type (e.g., 'tropical_cyclone', 'flash_flood')"
+      - name: title
+        type: string
+      - name: description
+        type: string
+        nullable: true
+      - name: severity_level
+        type: string
+        description: "Normalized: low, moderate, high, extreme"
+      - name: severity_value
+        type: double
+        nullable: true
+        description: Numeric severity (magnitude, alert score, etc.)
+      - name: severity_unit
+        type: string
+        nullable: true
+        description: Unit of severity_value (e.g., 'richter', 'MW', 'knots')
+      - name: latitude
+        type: double
+      - name: longitude
+        type: double
+      - name: location_name
+        type: string
+        nullable: true
+      - name: country_code
+        type: string
+        nullable: true
+        description: ISO 3166-1 alpha-2 country code
+      - name: country_name
+        type: string
+        nullable: true
+      - name: continent
+        type: string
+        nullable: true
+      - name: event_start
+        type: timestamp
+        description: When the event started
+      - name: event_end
+        type: timestamp
+        nullable: true
+        description: When the event ended (null if ongoing)
+      - name: is_active
+        type: boolean
+        description: Whether the event is currently active
+      - name: population_affected
+        type: long
+        nullable: true
+      - name: event_date
+        type: date
+        description: Date of event (for partitioning)
+      - name: source_url
+        type: string
+        nullable: true
+      - name: _bronze_id
+        type: string
+        description: Reference back to bronze record
+      - name: _processed_timestamp
+        type: timestamp
+      - name: _dedup_key
+        type: string
+        description: Hash key for deduplication
+
+  - name: events_geography
+    description: Geographic enrichment lookup for events
+    format: delta
+    columns:
+      - name: event_id
+        type: string
+      - name: latitude
+        type: double
+      - name: longitude
+        type: double
+      - name: country_code
+        type: string
+      - name: country_name
+        type: string
+      - name: continent
+        type: string
+      - name: region
+        type: string
+        nullable: true
+      - name: nearest_city
+        type: string
+        nullable: true
+      - name: distance_to_city_km
+        type: double
+        nullable: true
+
+  - name: events_timeline
+    description: Temporal tracking for multi-day events (updates over time)
+    format: delta
+    partition_by: [update_date]
+    columns:
+      - name: event_id
+        type: string
+      - name: update_timestamp
+        type: timestamp
+      - name: update_date
+        type: date
+      - name: severity_level
+        type: string
+      - name: severity_value
+        type: double
+        nullable: true
+      - name: is_active
+        type: boolean
+      - name: latitude
+        type: double
+      - name: longitude
+        type: double
+      - name: notes
+        type: string
+        nullable: true
+
+metadata:
+  retention_days: 365
+  compression: snappy
+  vacuum_hours: 168
+  description: >
+    Silver layer normalizes data from all 6 sources into a unified schema.
+    Deduplication is applied using composite keys. Geographic enrichment
+    adds country/continent data. Multi-day events track state changes
+    in the timeline table. Quality rules enforce: non-null coordinates,
+    valid severity levels, and event_start <= event_end.

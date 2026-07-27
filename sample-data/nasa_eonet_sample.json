@@ -1,0 +1,39 @@
+[
+  {
+    "id": "eonet-wildfire-2024-001",
+    "title": "Mendocino Complex Fire",
+    "description": "Large wildfire complex in Northern California",
+    "categories": [{"id": 8, "title": "Wildfires"}],
+    "sources": [{"id": "InciWeb", "url": "https://inciweb.nwcg.gov/incident/5858/"}],
+    "geometries": [
+      {"date": "2024-07-15T00:00:00Z", "type": "Point", "coordinates": [-122.94, 39.54]}
+    ],
+    "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_5858",
+    "closed": null
+  },
+  {
+    "id": "eonet-storm-2024-002",
+    "title": "Tropical Cyclone Beryl",
+    "description": "Category 4 hurricane in the Atlantic Basin",
+    "categories": [{"id": 10, "title": "Severe Storms"}],
+    "sources": [{"id": "JTWC", "url": "https://www.metoc.navy.mil/jtwc/"}],
+    "geometries": [
+      {"date": "2024-07-01T12:00:00Z", "type": "Point", "coordinates": [-62.5, 12.3]},
+      {"date": "2024-07-03T12:00:00Z", "type": "Point", "coordinates": [-70.2, 15.8]}
+    ],
+    "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_6001",
+    "closed": "2024-07-10T00:00:00Z"
+  },
+  {
+    "id": "eonet-volcano-2024-003",
+    "title": "Kilauea Eruption",
+    "description": "Ongoing eruption at Kilauea volcano, Hawaii",
+    "categories": [{"id": 12, "title": "Volcanoes"}],
+    "sources": [{"id": "HVO", "url": "https://www.usgs.gov/volcanoes/kilauea"}],
+    "geometries": [
+      {"date": "2024-06-03T00:00:00Z", "type": "Point", "coordinates": [-155.28, 19.42]}
+    ],
+    "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_6010",
+    "closed": null
+  }
+]
